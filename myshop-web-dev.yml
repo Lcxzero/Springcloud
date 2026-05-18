@@ -1,0 +1,54 @@
+server:
+  port: 9002
+spring:
+  application:
+    name: myshop-web
+  cloud:
+    loadbalancer:
+      ribbon:
+        enabled: false
+  boot:
+    admin:
+      client:
+        url: http://localhost:7779
+
+feign:
+  circuitbreaker:
+    enabled: true
+
+eureka:
+  client:
+    register-with-eureka: true
+    fetch-registry: true
+    service-url:
+      defaultZone: http://localhost:8888/eureka
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: '*'
+  endpoint:
+    health:
+      show-details: always
+  health:
+    circuitbreakers:
+      enabled: true
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        minimumNumberOfCalls: 20
+    instances:
+      myshop-user#findById:
+        baseConfig: default
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
